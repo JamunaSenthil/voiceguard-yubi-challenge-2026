@@ -2,7 +2,9 @@
 
 **Candidate Name:** Jamuna S
 
-**Institution & Roll Identifier:** College of Engineering Guindy, Anna University | 2023103567
+**Institution:** College of Engineering Guindy, Anna University 
+
+**Roll Identifier:**2023103567
 
 **GitHub Repository Link:** https://github.com/JamunaSenthil/voiceguard-yubi-challenge-2026
 
