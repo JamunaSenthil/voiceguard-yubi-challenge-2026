@@ -8,7 +8,7 @@
 
 **GitHub Repository Link:** https://github.com/JamunaSenthil/voiceguard-yubi-challenge-2026
 
-**Target Commit Hash:** `9bff950a493abfbb632fb2e9f363ddccacdd33c7`
+**Target Commit Hash:** `cac30e43069f1e025a2c0c2d22956ba696ce50ff`
 
 ## 1. Problem Definition
 
