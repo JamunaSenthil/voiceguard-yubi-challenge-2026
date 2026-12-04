@@ -69,6 +69,50 @@ def test_wav_acoustic_fallback_does_not_fabricate_speech():
     assert res.duration_seconds == 1.0
     assert res.stt_engine == "acoustic_metadata_only"
     assert res.stt_confidence == 0.0
+
+
+def test_consensus_preserves_google_confidence_when_provided(monkeypatch):
+    from types import SimpleNamespace
+    from app.services import transcription as transcription_service
+
+    class FakeAudioFile:
+        def __init__(self, _audio_source):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+    class FakeRecognizer:
+        def record(self, _source):
+            return object()
+
+        def recognize_sphinx(self, _audio_data):
+            return "hello how can i help you today"
+
+        def recognize_google(self, _audio_data, *, show_all):
+            return {"alternative": [{"transcript": "hello how can i help you today", "confidence": 0.35}]}
+
+    monkeypatch.setattr(
+        transcription_service,
+        "sr",
+        SimpleNamespace(Recognizer=FakeRecognizer, AudioFile=FakeAudioFile),
+    )
+    monkeypatch.setattr(transcription_service.settings, "enable_google_stt", True)
+
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(16000)
+        wf.writeframes(struct.pack("<h", 1000) * 16000)
+
+    res = transcribe_audio_bytes("low_conf.wav", buf.getvalue())
+    assert res.stt_engine == "speech_recognition_consensus"
+    assert res.stt_cross_checked is True
+    assert res.stt_confidence == 0.35
     assert "UNTRANSCRIBED AUDIO" in res.raw_transcript
 
 
@@ -83,3 +127,47 @@ def test_empty_wav_skips_speech_recognition():
 
     assert res.stt_engine == "acoustic_metadata_only"
     assert res.stt_confidence == 0.0
+
+
+def test_consensus_preserves_google_confidence_when_provided(monkeypatch):
+    from types import SimpleNamespace
+    from app.services import transcription as transcription_service
+
+    class FakeAudioFile:
+        def __init__(self, _audio_source):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+    class FakeRecognizer:
+        def record(self, _source):
+            return object()
+
+        def recognize_sphinx(self, _audio_data):
+            return "hello how can i help you today"
+
+        def recognize_google(self, _audio_data, *, show_all):
+            return {"alternative": [{"transcript": "hello how can i help you today", "confidence": 0.35}]}
+
+    monkeypatch.setattr(
+        transcription_service,
+        "sr",
+        SimpleNamespace(Recognizer=FakeRecognizer, AudioFile=FakeAudioFile),
+    )
+    monkeypatch.setattr(transcription_service.settings, "enable_google_stt", True)
+
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(16000)
+        wf.writeframes(struct.pack("<h", 1000) * 16000)
+
+    res = transcribe_audio_bytes("low_conf.wav", buf.getvalue())
+    assert res.stt_engine == "speech_recognition_consensus"
+    assert res.stt_cross_checked is True
+    assert res.stt_confidence == 0.35

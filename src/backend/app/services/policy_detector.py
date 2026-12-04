@@ -180,10 +180,21 @@ def detect_policy_violations(
                     break
 
             if matched_span is None:
-                sim_score, _ref = semantic_matcher.best_match(seg.text, spec["semantic_phrases"])
-                if sim_score >= spec["semantic_threshold"] and not _analysis.has_negation:
-                    matched_span = (0, len(seg.text), seg.text)
-                    confidence = round(min(0.92, 0.55 + sim_score * 0.55), 2)
+                # Check semantic similarity per sentence so an unrelated negation in an earlier
+                # sentence or clause (e.g. "I won't bore you. Your loan is 100% certain.") cannot
+                # suppress detection in a subsequent unnegated sentence.
+                sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", seg.text) if s.strip()] or [seg.text]
+                for sent in sentences:
+                    sim_score, _ref = semantic_matcher.best_match(sent, spec["semantic_phrases"])
+                    if sim_score >= spec["semantic_threshold"]:
+                        # Only suppress if a real disclaimer negation governs the sentence
+                        if not is_negated_near_match(sent, len(sent), window_chars=len(sent)):
+                            start_idx = seg.text.find(sent)
+                            if start_idx == -1:
+                                start_idx = 0
+                            matched_span = (start_idx, start_idx + len(sent), sent)
+                            confidence = round(min(0.92, 0.55 + sim_score * 0.55), 2)
+                            break
 
             if matched_span is not None:
                 start, end, snippet = matched_span

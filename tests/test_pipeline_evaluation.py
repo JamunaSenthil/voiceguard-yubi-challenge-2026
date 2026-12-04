@@ -198,3 +198,58 @@ def test_consensus_transcription_runs_normal_safety_checks(db_session, monkeypat
     assert conv.compliance_passed is False
     assert conv.status == "completed"
     assert conv.violation_count > 0
+
+
+@pytest.mark.parametrize(
+    "noisy_transcript",
+    [
+        "Agent: [inaudible] [crosstalk] [static]",
+        "Agent: [unclear] [noise] uhh umm",
+        "Agent: uh umm hmm err",
+        "Agent: [inaudible] hello [noise] [muffled]",
+    ],
+)
+def test_unclear_or_noisy_transcripts_marked_inconclusive_never_safe(db_session, noisy_transcript):
+    segments, duration = segment_transcript_text(noisy_transcript)
+    tr = TranscriptionResult(
+        raw_transcript=noisy_transcript,
+        segments=segments,
+        duration_seconds=duration,
+        stt_engine="manual_transcript_entry",
+        stt_confidence=1.0,
+    )
+    conv = run_verification_pipeline(
+        db_session,
+        title="Noisy Transcript Test",
+        channel="manual_entry",
+        transcription=tr,
+        allow_duplicate=True,
+        created_by="admin",
+    )
+    assert conv.risk_level == "Inconclusive"
+    assert conv.compliance_passed is False
+    assert conv.status == "inconclusive"
+
+
+def test_low_confidence_consensus_audio_is_inconclusive(db_session):
+    text = "Agent: Thank you for calling Horizon Bank today."
+    segments, duration = segment_transcript_text(text)
+    tr = TranscriptionResult(
+        raw_transcript=text,
+        segments=segments,
+        duration_seconds=duration,
+        stt_engine="speech_recognition_consensus",
+        stt_confidence=0.35,
+        stt_cross_checked=True,
+    )
+    conv = run_verification_pipeline(
+        db_session,
+        title="Low Confidence Consensus",
+        channel="voice_audio",
+        transcription=tr,
+        allow_duplicate=True,
+        created_by="admin",
+    )
+    assert conv.risk_level == "Inconclusive"
+    assert conv.compliance_passed is False
+    assert conv.status == "inconclusive"

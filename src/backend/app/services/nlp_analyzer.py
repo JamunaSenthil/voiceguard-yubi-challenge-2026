@@ -51,6 +51,17 @@ _NEGATION_PREFIX_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Conversational fillers that contain negation words but do NOT negate a subsequent claim.
+_NON_DISCLAIMING_NEGATION_RE = re.compile(
+    r"\b(?:don't\s+worry|do\s+not\s+worry|never\s+mind|no\s+problem|not\s+a\s+problem)\b",
+    re.IGNORECASE,
+)
+
+_ADVERSATIVE_SPLIT_RE = re.compile(
+    r"\b(?:but|however|though|although|yet)\b",
+    re.IGNORECASE,
+)
+
 _POSITIVE_LEXICON = {
     "thank", "happy", "glad", "assist", "help", "resolved", "secure", "approved",
     "verified", "welcome", "appreciate", "clear", "transparent", "confirm",
@@ -70,13 +81,17 @@ class SegmentNLPAnalysis:
     has_negation: bool
 
 
-def is_negated_near_match(text: str, match_start: int, window_chars: int = 55) -> bool:
+def is_negated_near_match(text: str, match_start: int, window_chars: int = 45) -> bool:
     """Determine if a policy phrase match is negated (e.g. 'we cannot guarantee loan approval')."""
     prefix = text[max(0, match_start - window_chars) : match_start]
-    # Also check same clause before comma/period
-    last_sep = max(prefix.rfind("."), prefix.rfind(";"), prefix.rfind(","))
+    # Check only within the current clause (split on punctuation and adversative conjunctions)
+    last_sep = max(prefix.rfind("."), prefix.rfind(";"), prefix.rfind(","), prefix.rfind("!"), prefix.rfind("?"))
     clause_prefix = prefix[last_sep + 1 :] if last_sep != -1 else prefix
-    return bool(_NEGATION_PREFIX_RE.search(clause_prefix))
+    adv_parts = _ADVERSATIVE_SPLIT_RE.split(clause_prefix)
+    clause_prefix = adv_parts[-1] if adv_parts else clause_prefix
+    # Strip conversational filler negations (e.g. "don't worry your loan is guaranteed")
+    cleaned_prefix = _NON_DISCLAIMING_NEGATION_RE.sub(" ", clause_prefix)
+    return bool(_NEGATION_PREFIX_RE.search(cleaned_prefix))
 
 
 def analyze_segment_nlp(text: str) -> SegmentNLPAnalysis:

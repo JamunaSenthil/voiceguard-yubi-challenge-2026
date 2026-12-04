@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import re
 import time
 import uuid
 from typing import Optional
@@ -30,6 +31,21 @@ class DuplicateConversationError(Exception):
         self.external_call_id = external_call_id
         super().__init__(f"Duplicate conversation already processed as {external_call_id} (id={existing_id})")
 
+
+
+_MIN_STT_CONFIDENCE = 0.60
+_NOISE_MARKER_RE = re.compile(
+    r"\[(?:inaudible|unclear|unintelligible|crosstalk|noise|static|muffled|garbled|silence|music|unknown)\]",
+    re.IGNORECASE,
+)
+_FILLER_WORDS = {"uh", "uhh", "um", "umm", "hmm", "hm", "er", "err", "ah", "mhm"}
+
+
+def _intelligible_words(text: str) -> list[str]:
+    """Extract intelligible alphanumeric words after stripping noise/inaudible markers."""
+    cleaned = _NOISE_MARKER_RE.sub(" ", text)
+    words = re.findall(r"[a-zA-Z0-9']+", cleaned)
+    return [w for w in words if w.lower() not in _FILLER_WORDS]
 
 
 def _is_reliable_transcription(
@@ -67,24 +83,31 @@ def _is_reliable_transcription(
             confidence = float(transcription.stt_confidence)
         except (TypeError, ValueError, OverflowError):
             return False
-        if not math.isfinite(confidence) or not 0.0 <= confidence <= 1.0:
+        if not math.isfinite(confidence) or not _MIN_STT_CONFIDENCE <= confidence <= 1.0:
             return False
 
-    # Reject very short or obviously incomplete transcripts.
-    words = raw_transcript.split()
+    # Reject transcripts dominated by noise/inaudible markers or filler gibberish.
+    noise_markers = _NOISE_MARKER_RE.findall(raw_transcript)
+    segment_text = " ".join(seg.text for seg in segments) if segments else raw_transcript
+    intelligible = _intelligible_words(segment_text)
 
-    if len(words) < 3:
+    if len(intelligible) < 3:
         return False
 
+    if noise_markers:
+        noise_ratio = len(noise_markers) / (len(noise_markers) + len(intelligible))
+        if noise_ratio >= 0.4 or (len(noise_markers) >= 2 and len(intelligible) < 5):
+            return False
+
     # Reject transcripts with excessive repetition.
-    normalized_words = [word.lower().strip(".,!?;:") for word in words]
+    normalized_words = [word.lower().strip(".,!?;:") for word in intelligible]
     if len(normalized_words) >= 6:
         unique_ratio = len(set(normalized_words)) / len(normalized_words)
         if unique_ratio < 0.35:
             return False
 
     return any(
-        segment.text.strip() and any(char.isalnum() for char in segment.text)
+        bool(_intelligible_words(segment.text))
         for segment in segments
     )
 

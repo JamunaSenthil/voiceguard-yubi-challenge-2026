@@ -5,7 +5,6 @@ from __future__ import annotations
 import re
 from typing import Optional
 
-from app.services.nlp_analyzer import is_negated_near_match
 from app.services.policy_detector import RawDetection
 from app.services.transcription import ParsedSegment
 
@@ -79,10 +78,8 @@ def detect_privacy_violations(segments: list[ParsedSegment]) -> tuple[list[RawDe
         if seg.speaker == "System" and text.startswith("[UNTRANSCRIBED AUDIO:"):
             continue
 
-        # 1. Authentication Credentials (always Critical)
+        # 1. Authentication Credentials (always Critical — plaintext credentials are never safe even if negated)
         for m in _CREDENTIAL_RE.finditer(text):
-            if is_negated_near_match(text, m.start()):
-                continue
             detections.append(
                 RawDetection(
                     source_engine="privacy",

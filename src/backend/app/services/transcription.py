@@ -379,6 +379,7 @@ def transcribe_audio_bytes(
         recognizer = sr.Recognizer()
         recognized_sphinx: Optional[str] = None
         recognized_google: Optional[str] = None
+        google_confidence: Optional[float] = None
         try:
             with sr.AudioFile(io.BytesIO(audio_bytes)) as source:
                 audio_data = recognizer.record(source)
@@ -394,6 +395,12 @@ def transcribe_audio_bytes(
                     alternatives = google_result.get("alternative", []) if isinstance(google_result, dict) else []
                     if alternatives:
                         recognized_google = str(alternatives[0].get("transcript") or "").strip() or None
+                        raw_conf = alternatives[0].get("confidence")
+                        if raw_conf is not None:
+                            try:
+                                google_confidence = float(raw_conf)
+                            except (TypeError, ValueError):
+                                google_confidence = None
                 except Exception:
                     pass
         except Exception:
@@ -409,7 +416,7 @@ def transcribe_audio_bytes(
                     segments=segments,
                     duration_seconds=duration or seg_dur,
                     stt_engine="speech_recognition_consensus",
-                    stt_confidence=None,
+                    stt_confidence=google_confidence,
                     stt_notice=(
                         f"PocketSphinx and Google hypotheses agree (word agreement {agreement:.0%}); "
                         "agreement is a quality signal, not a guarantee of accuracy."
