@@ -15,14 +15,20 @@ import UserRoleManagement from './pages/UserRoleManagement';
 import ViolationReports from './pages/ViolationReports';
 
 function LoginScreen({ onAuthenticated }) {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+    const formData = new FormData(e.currentTarget);
+    const username = formData.get('username');
+    const password = formData.get('password');
+    if (typeof username !== 'string' || typeof password !== 'string') {
+      setError('Enter a username and password.');
+      return;
+    }
+
     setLoading(true);
     try {
       const data = await apiFetch('/auth/login', {
@@ -51,7 +57,7 @@ function LoginScreen({ onAuthenticated }) {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="on" className="mt-6 space-y-4">
           {error && (
             <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
               {error}
@@ -65,8 +71,6 @@ function LoginScreen({ onAuthenticated }) {
               type="text"
               autoComplete="username"
               required
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
               className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
             />
           </div>
@@ -78,8 +82,6 @@ function LoginScreen({ onAuthenticated }) {
               type="password"
               autoComplete="current-password"
               required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
               className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
             />
           </div>
