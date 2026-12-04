@@ -1,0 +1,26 @@
+{
+  "name": "voice-agent-safety-platform",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "lucide-react": "0.511.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "2.15.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@vitejs/plugin-react": "4.7.0",
+    "tailwindcss": "4.3.5",
+    "vite": "6.4.6"
+  },
+  "engines": {
+    "node": ">=22.13.0 <23.0.0"
+  }
+}

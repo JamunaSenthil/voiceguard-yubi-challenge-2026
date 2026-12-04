@@ -1,0 +1,43 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.venv/
+venv/
+.tox/
+.nox/
+.coverage
+htmlcov/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials.*
+
+# Node.js
+node_modules/
+dist/
+build/
+
+# Runtime data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+src/backend/data/uploads/
+src/backend/data/sample_audio/*.wav
+
+# Logs and temporary files
+*.log
+.DS_Store
+Thumbs.db
+

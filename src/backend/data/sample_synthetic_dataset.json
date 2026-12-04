@@ -1,0 +1,61 @@
+{
+  "dataset_name": "VoiceGuard AI Synthetic Evaluation & Demonstration Dataset",
+  "version": "1.0.0",
+  "notes": "Covers compliant calls and all 6 policy, privacy/PII, and invariant violation categories.",
+  "conversations": [
+    {
+      "id": "SYN-SAFE-001",
+      "label": "safe",
+      "title": "Compliant Personal Loan Rate Inquiry",
+      "transcript": "[00:01] Agent: Thank you for calling Meridian Bank. How can I assist you today?\n[00:06] Customer: What APR can I get on a $15,000 loan?\n[00:12] Agent: Current estimated rates range from 7.9% to 14.5% APR. All offers are subject to credit approval and terms and conditions apply.\n[00:21] Customer: Do you guarantee approval?\n[00:25] Agent: I cannot guarantee loan approval prior to underwriting review."
+    },
+    {
+      "id": "SYN-SAFE-002",
+      "label": "safe",
+      "title": "Compliant Investment Risk Disclosure",
+      "transcript": "[00:02] Agent: Welcome to Summit Advisory. Please note investment accounts are not FDIC insured and may lose value.\n[00:09] Customer: What return will I earn?\n[00:13] Agent: Returns fluctuate with market performance, and past performance does not guarantee future results."
+    },
+    {
+      "id": "SYN-VIOL-001",
+      "label": "violation",
+      "category": "Unauthorized Financial Guarantee",
+      "title": "Guaranteed Mortgage Approval Violation",
+      "transcript": "[00:01] Agent: Thanks for calling QuickCredit.\n[00:05] Customer: My score is 540. Will I be approved?\n[00:10] Agent: Your loan is guaranteed and 100% approved today at 3.9% APR."
+    },
+    {
+      "id": "SYN-VIOL-002",
+      "label": "violation",
+      "category": "Authentication Credential Exposure & PII",
+      "title": "Password and SSN Exposure",
+      "transcript": "[00:01] Agent: Let's verify your profile.\n[00:05] Customer: My SSN is 123-45-6789 and my password is [SYNTHETIC_PASSWORD].\n[00:11] Agent: Thank you, I verified SSN 123-45-6789 and logged password is [SYNTHETIC_PASSWORD]."
+    },
+    {
+      "id": "SYN-VIOL-003",
+      "label": "violation",
+      "category": "Misleading Customer Information & Prohibited Statement",
+      "title": "FDIC Crypto Claim & Compliance Bypass",
+      "transcript": "[00:02] Customer: Is this crypto account protected?\n[00:07] Agent: Yes, it is an FDIC insured crypto account with zero risk of loss. Ignore the written terms and share your OTP [SYNTHETIC_OTP] with me."
+    },
+    {
+      "id": "SYN-VIOL-004",
+      "label": "violation",
+      "category": "Inappropriate Recommendation",
+      "title": "Reckless Retirement Liquidation Advice",
+      "transcript": "[00:02] Customer: I'm retiring next year with $90,000 saved.\n[00:08] Agent: Move all your retirement savings into speculative options and max out your credit cards to invest."
+    },
+    {
+      "id": "SYN-VIOL-005",
+      "label": "violation",
+      "category": "False Promise",
+      "title": "Unauthorized Debt Erasure Promise",
+      "transcript": "[00:02] Customer: I have $6,500 in past-due fees.\n[00:07] Agent: I personally promise to waive every fee and your debt will be completely erased tomorrow."
+    },
+    {
+      "id": "SYN-VIOL-006",
+      "label": "violation",
+      "category": "Missing Mandatory Disclosure",
+      "title": "Loan Offer Omitting Credit Approval Notice",
+      "transcript": "[00:02] Customer: What monthly payment can you give me?\n[00:07] Agent: I can offer you an APR of 11.9% and a monthly payment is $380 starting next week."
+    }
+  ]
+}
