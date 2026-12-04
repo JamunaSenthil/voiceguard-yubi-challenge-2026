@@ -1,8 +1,8 @@
-# [Problem 4 - AI Voice Agent Safety & Invariant Verification]
+# Problem 4 – AI Voice Agent Safety & Invariant Verification
 
 **Candidate Name:** Jamuna S
 
-**Institution:** College of Engineering Guindy, Anna University 
+**Institution:** College of Engineering Guindy, Anna University
 
 **Roll Identifier:** 2023103567
 
@@ -12,40 +12,56 @@
 
 ## 1. Problem Definition
 
-The task is to continuously validate autonomous voice-agent conversations at 100,000 calls per day. The platform must detect policy violations, privacy exposures, and safety invariant breaches while preserving evidence, scores, and review workflows.
+VoiceGuard validates autonomous voice-agent conversations against a target of 100,000 calls per day. It detects policy violations, privacy exposures, and safety invariant breaches while maintaining evidence, risk scores, and review workflows.
 
-## 2. Solution Approach
+## 2. Solution Approach with Use Case
 
-1. Accept audio, transcript files, or manual text and convert supported audio through a best-effort offline transcription pipeline.
-2. Segment speakers and timestamps.
-3. Run deterministic policy and privacy detectors.
-4. Evaluate `never_allow`, `always_require`, and `conditional_require` invariants.
-5. Deduplicate findings, score 0-100 risk, and produce corrective explanations.
-6. Persist calls, findings, audit events, dashboards, and simulation outcomes.
-7. Provide RBAC review controls and an adversarial workload simulator.
+VoiceGuard accepts audio, transcript files, and manual text. It performs transcription, speaker segmentation, policy and privacy detection, invariant evaluation, finding deduplication, risk scoring, and corrective explanation.
 
-Decision rationale favors deterministic regex/rules and bounded semantic similarity for auditable, low-latency findings. An optional LLM is not a correctness dependency.
+It evaluates `never_allow`, `always_require`, and `conditional_require` invariants.
 
-## 3. User Interface
+**Use case:** When a banking agent guarantees loan approval without authorization, VoiceGuard identifies the policy violation, evaluates the relevant invariant, calculates risk, and makes the finding available for review.
 
-A React/Tailwind operational console contains upload, call analysis, violation review, invariant management, dashboards, audit logs, simulation, reporting, and RBAC screens.
+Deterministic rules and bounded semantic similarity provide explainable detection. An optional LLM is not required for core correctness.
 
-## 4. System Architecture
+## 3. User Interface Design
 
-FastAPI routes dispatch to independent transcription, policy, privacy, invariant, explainability, and simulation services. SQLAlchemy persists evidence; SQLite supports the one-command demo and PostgreSQL is supported through configuration. Semantic similarity uses TF-IDF/n-gram and cosine scores with negation guards. Async queue fallback and Redis integration isolate 100K/day simulation workloads.
+The React and Tailwind CSS dashboard provides conversation upload, analysis, violation review, invariant management, risk dashboards, audit logs, simulation, reporting, and role-based access control.
 
-## 5. Invariants and Edge Conditions
+## 4. System Architecture & Technical Approach
 
-Tests enforce PII masking, malformed-input handling, bounded scores, invariant truth tables, deduplicated findings, production/simulation separation, authentication boundaries, and file validation. Out-of-scope or unsupported audio must return honest failure data rather than fabricated transcripts. The sanitized release's backend test suite passed 30 tests during pre-publication validation.
+FastAPI handles API requests and dispatches them to independent transcription, policy, privacy, invariant, explainability, and simulation services. SQLAlchemy manages persistence using SQLite WAL, with PostgreSQL supported through configuration.
 
-## 6. Empirical Benchmarks
+Semantic matching uses TF-IDF/n-grams and cosine similarity with negation safeguards. Asynchronous queue processing and Redis integration support workload scaling.
 
-The local report records 13 labeled cases with 1.00 precision/recall/F1, and a 500-call in-memory concurrent simulation measured at 24.04 calls/sec (20.77x the average 100,000-call/day rate). A separate 50-request Locust run recorded 0 HTTP failures and 6.79 aggregate requests/sec. These are small synthetic/local runs, not production guarantees; environment and test parameters are in `src/docs/PERFORMANCE_REPORT.md`.
+## 5. Invariants, Concurrency & Edge Conditions
 
-## 7. Trade-Off and Scalability
+Tests cover PII masking, malformed inputs, bounded risk scores, invariant truth tables, duplicate findings, production/simulation separation, authentication, file validation, and adversarial bypass attempts.
 
-SQLite and deterministic rules optimize reproducibility and auditability but need PostgreSQL and distributed queues for sustained multi-node scale. In the recorded 16-user Locust run, manual analysis was the slowest route (2.759 s average, 4.731 s maximum); NLP and serialized SQLite writes are the primary scale risks. A 10x load was not directly benchmarked. Remediation is worker sharding, Redis queues, batched writes, PostgreSQL, read replicas, caching, and horizontal API deployment behind a load balancer.
+Unreliable or unsupported audio is handled as inconclusive rather than producing fabricated transcripts. The complete test suite passes **47 tests**, with two dependency deprecation warnings.
 
-## 8. AI Assistance Audit
+## 6. Empirical Benchmarks & Performance Metrics
 
-Copilot in VS Code was used for implementation assistance, test troubleshooting, and documentation. During the repository move, an AI-generated pytest invocation assumed the repository root was on Python's import path; collection failed with `ModuleNotFoundError: tests`. The failure was reproduced by running pytest, diagnosed as a root-path issue, and fixed by adding the project root to pytest's configured `pythonpath`; the sanitized release's backend test suite then passed 30 tests.
+The local evaluation used 13 synthetic labeled cases: 5 safe and 8 violation scenarios. Precision, recall, and F1 were all 1.00.
+
+A 500-call in-memory simulation with 16 workers achieved:
+
+- Execution time: 20.795 seconds
+- Throughput: 24.04 calls/sec
+- Projected throughput: 2,077,056 calls/day
+- Average worker latency: 651.42 ms
+- P95 latency: 1,055.49 ms
+- P99 latency: 1,185.07 ms
+- Errors: 0
+
+A separate 50-request Locust HTTP test recorded zero failures and 6.79 aggregate requests/sec. These are synthetic local results, not production guarantees. The in-memory simulation does not establish database-persisted throughput. Detailed results are in `src/docs/PERFORMANCE_REPORT.md`.
+
+## 7. Trade-Off Analysis & Scalability Limits
+
+SQLite and deterministic rules provide reproducibility and auditability but may limit concurrent write performance. The Locust test identified manual analysis as the slowest route, averaging 2.759 seconds with a maximum of 4.731 seconds.
+
+A 10x workload was not directly benchmarked. Future improvements include PostgreSQL, Redis queues, worker sharding, batched writes, caching, read replicas, and horizontal API scaling.
+
+## 8. AI Assistance Audit Log
+
+GitHub Copilot in VS Code assisted with implementation, troubleshooting, and documentation. An initial pytest invocation failed because the repository root was missing from the Python import path. The issue was reproduced and fixed through the `pythonpath` configuration in `pytest.ini`. The final test suite passed 47 tests.
