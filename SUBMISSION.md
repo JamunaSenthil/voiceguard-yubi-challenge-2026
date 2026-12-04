@@ -38,7 +38,7 @@ Semantic matching uses TF-IDF/n-grams and cosine similarity with negation safegu
 
 Tests cover PII masking, malformed inputs, bounded risk scores, invariant truth tables, duplicate findings, production/simulation separation, authentication, file validation, and adversarial bypass attempts.
 
-Unreliable or unsupported audio is handled as inconclusive rather than producing fabricated transcripts. The complete test suite passes **47 tests**, with two dependency deprecation warnings.
+Unreliable or unsupported audio is handled as inconclusive rather than producing fabricated transcripts. The complete test suite passes **50 tests**, with two dependency deprecation warnings.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
@@ -64,4 +64,4 @@ A 10x workload was not directly benchmarked. Future improvements include Postgre
 
 ## 8. AI Assistance Audit Log
 
-GitHub Copilot in VS Code assisted with implementation, troubleshooting, and documentation. An initial pytest invocation failed because the repository root was missing from the Python import path. The issue was reproduced and fixed through the `pythonpath` configuration in `pytest.ini`. The final test suite passed 47 tests.
+GitHub Copilot in VS Code assisted with implementation, troubleshooting, and documentation. An initial pytest invocation failed because the repository root was missing from the Python import path. The issue was reproduced and fixed through the `pythonpath` configuration in `pytest.ini`. The final test suite passed 50 tests.
