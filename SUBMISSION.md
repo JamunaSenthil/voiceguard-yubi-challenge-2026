@@ -1,8 +1,12 @@
-# Problem 4 - AI Voice Agent Safety & Invariant Verification
+# [Problem 4 - AI Voice Agent Safety & Invariant Verification]
 
-**Project:** VoiceGuard Project  
-**GitHub Repository:** https://github.com/JamunaSenthil/voiceguard-yubi-challenge-2026  
-**Published Branch:** `main`
+**Candidate Name:** Jamuna S
+
+**Institution & Roll Identifier:** College of Engineering Guindy, Anna University | [redacted]
+
+**GitHub Repository Link:** https://github.com/JamunaSenthil/voiceguard-yubi-challenge-2026
+
+**Target Commit Hash:** `18f0909e7ef699164068f87209c365cd5aeebc57`
 
 ## 1. Problem Definition
 
