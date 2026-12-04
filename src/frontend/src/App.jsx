@@ -15,7 +15,7 @@ import UserRoleManagement from './pages/UserRoleManagement';
 import ViolationReports from './pages/ViolationReports';
 
 function LoginScreen({ onAuthenticated }) {
-  const [username, setUsername] = useState('admin');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -58,9 +58,12 @@ function LoginScreen({ onAuthenticated }) {
             </div>
           )}
           <div>
-            <label className="block text-xs font-semibold text-slate-700">Username</label>
+            <label htmlFor="login-username" className="block text-xs font-semibold text-slate-700">Username</label>
             <input
+              id="login-username"
+              name="username"
               type="text"
+              autoComplete="username"
               required
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -68,9 +71,12 @@ function LoginScreen({ onAuthenticated }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700">Password</label>
+            <label htmlFor="login-password" className="block text-xs font-semibold text-slate-700">Password</label>
             <input
+              id="login-password"
+              name="password"
               type="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
