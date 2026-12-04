@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from app.config import settings
 from app.database import Base, SessionLocal, engine
 from app.routers import analytics, audit, auth, conversations, invariants, settings as settings_router, simulation, violations
-from app.seed import seed_database
+from app.seed import ensure_local_demo_admin, seed_database
 
 
 @asynccontextmanager
@@ -22,6 +22,8 @@ async def lifespan(_app: FastAPI):
     db = SessionLocal()
     try:
         seed_database(db)
+        if settings.local_demo_mode:
+            ensure_local_demo_admin(db)
     finally:
         db.close()
     yield

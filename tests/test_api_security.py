@@ -7,6 +7,7 @@ import io
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+from app.config import settings
 from app.database import Base
 from app.models import User
 from app.seed import seed_database
@@ -29,6 +30,28 @@ def test_unauthenticated_requests_rejected(client):
     assert client.get("/api/v1/conversations").status_code == 401
     assert client.get("/api/v1/analytics/dashboard").status_code == 401
     assert client.get("/api/v1/auth/users").status_code == 401
+
+
+def test_local_demo_login_is_disabled_by_default(client, monkeypatch):
+    monkeypatch.setattr(settings, "local_demo_mode", False)
+    response = client.post("/api/v1/auth/local-demo", headers={"host": "127.0.0.1"})
+    assert response.status_code == 404
+
+
+def test_local_demo_login_requires_local_host_and_issues_admin_session(client, monkeypatch):
+    monkeypatch.setattr(settings, "local_demo_mode", True)
+    remote_response = client.post("/api/v1/auth/local-demo", headers={"host": "example.com"})
+    assert remote_response.status_code == 404
+
+    local_response = client.post("/api/v1/auth/local-demo", headers={"host": "127.0.0.1"})
+    assert local_response.status_code == 200
+    session = local_response.json()
+    assert session["user"]["username"] == "admin"
+    assert session["user"]["role"] == "admin"
+    assert client.get(
+        "/api/v1/auth/users",
+        headers={"Authorization": f"Bearer {session['access_token']}"},
+    ).status_code == 200
 
 
 def test_rbac_enforcement_across_roles(client):

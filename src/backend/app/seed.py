@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import os
+import secrets
 import struct
 import wave
 from datetime import datetime, timedelta, timezone
@@ -16,6 +17,30 @@ from app.models import Conversation, InvariantRule, SystemSetting, User
 from app.security import hash_password
 from app.services.pipeline import run_verification_pipeline
 from app.services.transcription import TranscriptionResult, segment_transcript_text
+
+
+def ensure_local_demo_admin(db: Session) -> None:
+    admin = db.query(User).filter(User.username == "admin").first()
+    if admin:
+        if not admin.is_active:
+            raise RuntimeError("The local demo admin account is disabled.")
+        return
+
+    email = "local-demo-admin@localhost.invalid"
+    if db.query(User).filter(User.email == email).first():
+        raise RuntimeError("The local demo admin email is already in use.")
+
+    db.add(
+        User(
+            username="admin",
+            email=email,
+            full_name="Local Demo Administrator",
+            password_hash=hash_password(secrets.token_urlsafe(32)),
+            role="admin",
+            is_active=True,
+        )
+    )
+    db.commit()
 
 
 def _build_wav_with_embedded_transcript(path: Path, freq_hz: float, duration_sec: float, comment_text: str) -> None:

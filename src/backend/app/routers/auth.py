@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import get_db
 from app.models import User
 from app.schemas import LoginRequest, TokenResponse, UserCreate, UserOut, UserUpdate
@@ -21,6 +22,32 @@ from app.security import (
 )
 
 router = APIRouter(prefix="/auth", tags=["Authentication & Users"])
+
+
+@router.post("/local-demo", response_model=TokenResponse)
+def local_demo_login(request: Request, db: Session = Depends(get_db)):
+    if not settings.local_demo_mode or request.url.hostname not in {"localhost", "127.0.0.1", "::1"}:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+
+    user = db.query(User).filter(User.username == "admin").first()
+    if not user or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Local demo admin account is unavailable",
+        )
+
+    record_audit_event(
+        db,
+        event_type="auth_local_demo",
+        actor_username=user.username,
+        actor_role=user.role,
+        resource_type="auth",
+        resource_id=user.username,
+        action="Started local demo session",
+        ip_address=get_client_ip(request),
+    )
+    db.commit()
+    return TokenResponse(access_token=create_access_token(user), user=UserOut.model_validate(user))
 
 
 @router.post("/login", response_model=TokenResponse)

@@ -14,6 +14,8 @@ import UploadAnalyzeCalls from './pages/UploadAnalyzeCalls';
 import UserRoleManagement from './pages/UserRoleManagement';
 import ViolationReports from './pages/ViolationReports';
 
+const LOCAL_DEMO_MODE = import.meta.env.VITE_LOCAL_DEMO_MODE === 'true';
+
 function LoginScreen({ onAuthenticated }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -104,7 +106,11 @@ function LoginScreen({ onAuthenticated }) {
 }
 
 export default function App() {
-  const [user, setUser] = useState(() => (getToken() ? getStoredUser() : null));
+  const [user, setUser] = useState(() => (
+    !LOCAL_DEMO_MODE && getToken() ? getStoredUser() : null
+  ));
+  const [demoAuthError, setDemoAuthError] = useState('');
+  const [demoAuthLoading, setDemoAuthLoading] = useState(LOCAL_DEMO_MODE);
   const [activePage, setActivePage] = useState('overview');
   const [trafficScope, setTrafficScope] = useState('production');
   const [analytics, setAnalytics] = useState(null);
@@ -112,6 +118,28 @@ export default function App() {
   const [selectedConversationId, setSelectedConversationId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!LOCAL_DEMO_MODE) return undefined;
+
+    let active = true;
+    apiFetch('/auth/local-demo', { method: 'POST' })
+      .then((data) => {
+        if (!active) return;
+        setAuthSession(data.access_token, data.user);
+        setUser(data.user);
+      })
+      .catch((err) => {
+        if (active) setDemoAuthError(err.message);
+      })
+      .finally(() => {
+        if (active) setDemoAuthLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const loadOverviewData = useCallback(async () => {
     if (!getToken()) return;
@@ -140,6 +168,15 @@ export default function App() {
   }, [user, loadOverviewData]);
 
   if (!user) {
+    if (LOCAL_DEMO_MODE) {
+      return (
+        <div className="flex min-h-screen items-center justify-center bg-slate-900 px-4 text-sm text-white">
+          {demoAuthLoading
+            ? 'Opening local dashboard...'
+            : `Could not open the local dashboard: ${demoAuthError || 'refresh the page and check the local launcher.'}`}
+        </div>
+      );
+    }
     return <LoginScreen onAuthenticated={(u) => setUser(u)} />;
   }
 
@@ -159,7 +196,7 @@ export default function App() {
         activePage={activePage}
         onSelectPage={setActivePage}
         user={user}
-        onLogout={handleLogout}
+        onLogout={LOCAL_DEMO_MODE ? null : handleLogout}
         openMobile={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />

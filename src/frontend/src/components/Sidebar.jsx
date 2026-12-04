@@ -87,13 +87,15 @@ export default function Sidebar({ activePage, onSelectPage, user, onLogout, open
                 <span className="uppercase">{user?.role}</span>
               </div>
             </div>
-            <button
-              onClick={onLogout}
-              title="Sign out"
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
+            {onLogout && (
+              <button
+                onClick={onLogout}
+                title="Sign out"
+                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </div>
       </aside>

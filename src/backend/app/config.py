@@ -32,6 +32,7 @@ class Settings(BaseModel):
     secret_key: str = os.getenv("VASP_SECRET_KEY") or secrets.token_urlsafe(32)
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 480
+    local_demo_mode: bool = os.getenv("VASP_LOCAL_DEMO_MODE", "false").lower() == "true"
 
     # Upload limits & security
     max_upload_bytes: int = 25 * 1024 * 1024  # 25 MB

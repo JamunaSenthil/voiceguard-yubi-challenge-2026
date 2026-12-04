@@ -4,6 +4,9 @@ FROM node:22.14.0 AS frontend-builder
 
 WORKDIR /app/src/frontend
 
+ARG VITE_LOCAL_DEMO_MODE=false
+ENV VITE_LOCAL_DEMO_MODE=${VITE_LOCAL_DEMO_MODE}
+
 COPY src/frontend/package.json src/frontend/package-lock.json ./
 RUN npm ci
 

@@ -25,6 +25,28 @@ export function clearAuthSession() {
   localStorage.removeItem(USER_KEY);
 }
 
+function getErrorMessage(detail, status) {
+  const fallback = `Request failed with status ${status}`;
+  if (typeof detail === 'string' && detail.trim()) {
+    return detail;
+  }
+  if (Array.isArray(detail)) {
+    const messages = detail.map((item) => {
+      if (typeof item === 'string') return item;
+      if (!item || typeof item !== 'object' || typeof item.msg !== 'string') return '';
+      const location = Array.isArray(item.loc)
+        ? item.loc.filter((part) => typeof part === 'string' || typeof part === 'number').join('.')
+        : '';
+      return location ? `${location}: ${item.msg}` : item.msg;
+    }).filter(Boolean);
+    return messages.join('; ') || fallback;
+  }
+  if (detail && typeof detail === 'object' && typeof detail.message === 'string') {
+    return detail.message;
+  }
+  return fallback;
+}
+
 export async function apiFetch(path, options = {}) {
   const token = getToken();
   const headers = { ...(options.headers || {}) };
@@ -56,7 +78,7 @@ export async function apiFetch(path, options = {}) {
     if (resp.status === 401 && path !== '/auth/login') {
       clearAuthSession();
     }
-    const err = new Error(data?.detail || `Request failed with status ${resp.status}`);
+    const err = new Error(getErrorMessage(data?.detail, resp.status));
     err.status = resp.status;
     throw err;
   }

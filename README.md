@@ -53,6 +53,12 @@ yubi-challenge/
 
 ## Installation & Execution Instructions
 
+### Click-to-open local dashboard demo
+
+Double-click `Open-VoiceGuard-Dashboard.bat` from File Explorer. Docker Desktop must be running. The launcher builds and starts a separate local demo container, then opens `http://127.0.0.1:8001` directly to the dashboard without a sign-in screen. Its database is stored in the `voiceguard-yubi-local-dashboard-data` Docker volume; it does not replace the regular `voiceguard-yubi` container or its data.
+
+This demo grants the local demo user admin access and is bound to `127.0.0.1`. The demo login endpoint is disabled by default and requires both `VASP_LOCAL_DEMO_MODE=true` at runtime and a local-demo frontend build. Do not enable local demo mode for a public or shared deployment. Stop the demo container with `docker stop voiceguard-yubi-local-dashboard`.
+
 ### One-command Docker execution
 
 ```powershell
